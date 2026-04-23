@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cacao Chain — Smart Contracts · Aprendizaje PBL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0803;
+  --s1:#1A0F07;--s2:#241408;--s3:#2E1A0C;--s4:#3A2010;
+  --gold:#D4A032;--gold2:#F0C060;--gold3:#FDE99A;
+  --green:#2E7D4F;--green2:#48A86A;--green3:#7DD4A0;
+  --red:#A03030;--red2:#D45050;
+  --blue:#2A5A8A;--blue2:#4A8AC0;--blue3:#8EC4F0;
+  --b:rgba(212,160,50,0.18);--b2:rgba(212,160,50,0.32);
+  --text:#F4E8D0;--muted:rgba(244,232,208,0.55);--muted2:rgba(244,232,208,0.75);
+  --r:14px;--r2:10px;--r3:8px;
+  --font-d:'Fraunces',serif;
+  --font-m:'DM Mono',monospace;
+  --font-b:'Nunito',sans-serif;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.6;}
+*::-webkit-scrollbar{width:4px;height:4px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-thumb{background:rgba(212,160,50,0.22);border-radius:2px;}
+
+/* ── AMBIENT GLOW ── */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:600px;
+  background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(212,160,50,0.12) 0%,transparent 70%);
+  pointer-events:none;z-index:0;}
+
+/* ── PAGE ── */
+.page{position:relative;z-index:1;}
+
+/* ──────────────────────────────────────────────
+   TOPBAR
+────────────────────────────────────────────── */
+.topbar{
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:0.5px solid var(--b);
+  background:rgba(15,8,3,0.88);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:200;
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold) 0%,#7A3E0A 100%);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 2px 14px rgba(212,160,50,0.28);
+}
+.brand-name{font-family:var(--font-d);font-size:20px;font-weight:600;color:var(--gold2);}
+.brand-sub{font-size:10px;color:var(--muted);font-family:var(--font-m);margin-top:1px;letter-spacing:0.1em;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.net-pill{
+  padding:5px 12px;border-radius:20px;
+  background:rgba(46,125,79,0.18);border:0.5px solid rgba(77,168,106,0.3);
+  font-family:var(--font-m);font-size:10px;color:var(--green3);
+  display:flex;align-items:center;gap:6px;
+}
+.blink{width:6px;height:6px;border-radius:50%;background:var(--green3);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+.wallet-btn{
+  display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:9px;
+  border:1px solid var(--gold);background:rgba(212,160,50,0.08);
+  color:var(--gold2);font-family:var(--font-m);font-size:11px;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;
+}
+.wallet-btn:hover{background:rgba(212,160,50,0.18);box-shadow:0 0 18px rgba(212,160,50,0.2);}
+#wdot{width:7px;height:7px;border-radius:50%;background:#555;transition:all 0.3s;}
+
+/* TUTORIAL BTN */
+.tutorial-btn{
+  display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9px;
+  border:1px solid rgba(142,196,240,0.5);background:rgba(42,90,138,0.18);
+  color:var(--blue3);font-family:var(--font-b);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.tutorial-btn:hover{background:rgba(42,90,138,0.32);box-shadow:0 0 16px rgba(74,138,192,0.2);}
+.tutorial-btn .tb-icon{font-size:15px;}
+
+/* ──────────────────────────────────────────────
+   HERO BANNER (visible al inicio)
+────────────────────────────────────────────── */
+.hero{
+  padding:32px 28px 24px;border-bottom:0.5px solid var(--b);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.hero-text h1{
+  font-family:var(--font-d);font-size:30px;font-weight:700;
+  color:var(--gold2);line-height:1.2;
+}
+.hero-text h1 em{font-style:italic;color:var(--gold3);}
+.hero-text p{color:var(--muted2);font-size:14px;margin-top:8px;max-width:560px;line-height:1.65;}
+.hero-chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.chip{
+  padding:5px 13px;border-radius:20px;font-size:11px;font-family:var(--font-m);
+  display:flex;align-items:center;gap:5px;
+}
+.chip-gold{background:rgba(212,160,50,0.14);color:var(--gold2);border:0.5px solid rgba(212,160,50,0.3);}
+.chip-green{background:rgba(46,125,79,0.18);color:var(--green3);border:0.5px solid rgba(77,168,106,0.3);}
+.chip-blue{background:rgba(42,90,138,0.2);color:var(--blue3);border:0.5px solid rgba(74,138,192,0.3);}
+.hero-map{
+  flex-shrink:0;background:var(--s2);border:0.5px solid var(--b);
+  border-radius:var(--r);padding:16px 20px;min-width:220px;
+}
+.route-step{display:flex;align-items:center;gap:10px;padding:6px 0;}
+.route-step:not(:last-child){border-bottom:0.5px dashed rgba(212,160,50,0.15);}
+.route-icon{font-size:18px;width:28px;text-align:center;}
+.route-info{flex:1;}
+.route-city{font-weight:600;font-size:13px;color:var(--text);}
+.route-detail{font-size:11px;color:var(--muted);font-family:var(--font-m);}
+.route-arrow{color:var(--gold);font-size:12px;padding:3px 0;margin-left:30px;}
+
+/* ──────────────────────────────────────────────
+   TUTORIAL OVERLAY
+────────────────────────────────────────────── */
+.overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(10,5,2,0.88);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:24px 16px 24px;overflow-y:auto;
+}
+.overlay.hidden{display:none;}
+.tutorial-modal{
+  background:var(--s1);border:0.5px solid var(--b2);border-radius:20px;
+  max-width:720px;width:100%;position:relative;
+  box-shadow:0 24px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(212,160,50,0.08);
+  overflow:hidden;
+}
+.tut-top{
+  background:linear-gradient(135deg,#1F1108 0%,#0A1E14 100%);
+  padding:28px 32px 24px;border-bottom:0.5px solid var(--b);
+  position:relative;overflow:hidden;
+}
+.tut-top::after{
+  content:'🍫';position:absolute;right:-10px;bottom:-20px;
+  font-size:100px;opacity:0.06;transform:rotate(-15deg);pointer-events:none;
+}
+.tut-close{
+  position:absolute;top:16px;right:18px;
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(212,160,50,0.12);border:0.5px solid var(--b);
+  color:var(--muted2);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.tut-close:hover{background:rgba(212,160,50,0.25);color:var(--text);}
+.tut-pretitle{font-family:var(--font-m);font-size:10px;letter-spacing:0.15em;color:var(--green3);text-transform:uppercase;margin-bottom:8px;}
+.tut-title{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--gold2);line-height:1.2;}
+.tut-subtitle{font-size:13px;color:var(--muted2);margin-top:8px;line-height:1.6;max-width:500px;}
+
+/* Progress bar */
+.tut-progress{padding:18px 32px 0;display:flex;align-items:center;gap:14px;}
+.prog-bar{flex:1;height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:2px;transition:width 0.4s ease;}
+.prog-label{font-family:var(--font-m);font-size:11px;color:var(--muted);white-space:nowrap;}
+
+/* Steps nav */
+.tut-steps-nav{
+  display:flex;padding:16px 32px 0;gap:6px;border-bottom:0.5px solid var(--b);
+  overflow-x:auto;padding-bottom:14px;
+}
+.tut-step-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 14px;border-radius:10px;cursor:pointer;
+  border:0.5px solid transparent;transition:all 0.2s;min-width:90px;
+}
+.tut-step-btn:hover{background:rgba(212,160,50,0.07);}
+.tut-step-btn.active{background:rgba(212,160,50,0.12);border-color:var(--b2);}
+.tut-step-btn.done .tsb-num{background:var(--green);color:#fff;border-color:var(--green);}
+.tsb-num{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--s3);background:var(--s2);
+  font-family:var(--font-m);font-size:11px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;transition:all 0.3s;
+}
+.tut-step-btn.active .tsb-num{border-color:var(--gold);color:var(--gold2);background:rgba(212,160,50,0.15);}
+.tsb-label{font-size:10px;color:var(--muted);text-align:center;line-height:1.3;max-width:80px;}
+.tut-step-btn.active .tsb-label{color:var(--gold2);}
+
+/* Content area */
+.tut-content{padding:28px 32px;min-height:280px;}
+.tut-slide{display:none;animation:fadeUp 0.3s ease forwards;}
+.tut-slide.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.tut-lead{
+  font-family:var(--font-d);font-size:18px;font-weight:600;
+  color:var(--gold2);margin-bottom:12px;line-height:1.3;
+}
+.tut-body{font-size:14px;color:var(--muted2);line-height:1.7;margin-bottom:16px;}
+.tut-body b{color:var(--text);font-weight:600;}
+.tut-body em{color:var(--gold2);font-style:normal;font-weight:600;}
+
+/* Callout box */
+.callout{
+  background:var(--s2);border-left:3px solid var(--gold);
+  border-radius:0 var(--r3) var(--r3) 0;
+  padding:14px 16px;margin:14px 0;
+}
+.callout.green{border-color:var(--green2);}
+.callout.blue{border-color:var(--blue2);}
+.callout-label{font-family:var(--font-m);font-size:10px;letter-spacing:0.12em;color:var(--gold);text-transform:uppercase;margin-bottom:5px;}
+.callout.green .callout-label{color:var(--green3);}
+.callout.blue .callout-label{color:var(--blue3);}
+.callout-body{font-size:13px;color:var(--muted2);line-height:1.65;}
+.callout-body b{color:var(--text);}
+
+/* If-Then visual */
+.ifthen{background:var(--s2);border-radius:var(--r2);padding:16px;margin:14px 0;}
+.ifthen-row{display:flex;align-items:flex-start;gap:12px;padding:8px 0;}
+.ifthen-row:not(:last-child){border-bottom:0.5px solid rgba(212,160,50,0.1);}
+.ifthen-tag{
+  padding:3px 10px;border-radius:6px;font-family:var(--font-m);font-size:11px;
+  font-weight:500;white-space:nowrap;flex-shrink:0;margin-top:1px;
+}
+.tag-if{background:rgba(42,90,138,0.3);color:var(--blue3);}
+.tag-and{background:rgba(46,125,79,0.3);color:var(--green3);}
+.tag-then{background:rgba(212,160,50,0.25);color:var(--gold2);}
+.tag-else{background:rgba(160,48,48,0.3);color:#F08080;}
+.ifthen-text{font-size:13px;color:var(--muted2);line-height:1.6;}
+.ifthen-text b{color:var(--text);}
+
+/* Oracle cards */
+.oracle-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;}
+.oracle-card{
+  background:var(--s2);border:0.5px solid var(--b);border-radius:var(--r2);
+  padding:14px;transition:border-color 0.2s;
+}
+.oracle-card:hover{border-color:var(--b2);}
+.oc-icon{font-size:24px;margin-bottom:8px;}
+.oc-name{font-weight:700;font-size:13px;color:var(--text);margin-bottom:4px;}
+.oc-role{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* Quiz */
+.quiz-q{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;}
+.quiz-opt{
+  padding:11px 16px;border-radius:9px;border:0.5px solid var(--b);
+  background:var(--s2);color:var(--muted2);cursor:pointer;
+  font-size:13px;transition:all 0.2s;text-align:left;
+}
+.quiz-opt:hover:not(:disabled){background:rgba(212,160,50,0.1);border-color:var(--b2);color:var(--text);}
+.quiz-opt.correct{background:rgba(46,125,79,0.2);border-color:var(--green2);color:var(--green3);}
+.quiz-opt.wrong{background:rgba(160,48,48,0.18);border-color:var(--red2);color:#F08080;}
+.quiz-opt:disabled{cursor:default;}
+.quiz-feedback{
+  margin-top:12px;padding:12px 16px;border-radius:9px;font-size:13px;line-height:1.6;
+  display:none;
+}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.ok{background:rgba(46,125,79,0.18);color:var(--green3);border:0.5px solid rgba(77,168,106,0.3);}
+.quiz-feedback.bad{background:rgba(160,48,48,0.15);color:#F08080;border:0.5px solid rgba(160,48,48,0.3);}
+
+/* Pseudocode interactive */
+.pseudo-block{
+  background:#0A0502;border:0.5px solid var(--b);border-radius:var(--r2);
+  padding:16px;font-family:var(--font-m);font-size:12px;line-height:1.9;
+  margin:14px 0;
+}
+.kw{color:var(--blue3);}.fn{color:var(--green3);}.val{color:var(--gold2);}
+.cm{color:rgba(244,232,208,0.3);}.op{color:var(--gold);}
+
+/* Navigation footer */
+.tut-footer{
+  padding:16px 32px 24px;border-top:0.5px solid var(--b);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tut-nav-btn{
+  display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;
+  font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;
+}
+.btn-prev{background:transparent;border:0.5px solid var(--b);color:var(--muted2);}
+.btn-prev:hover{background:var(--s2);color:var(--text);}
+.btn-next{background:linear-gradient(135deg,var(--gold),#A07010);border:none;color:#1A0A00;}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(212,160,50,0.3);}
+.btn-next:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.tut-badge{
+  padding:4px 12px;border-radius:20px;font-family:var(--font-m);font-size:10px;
+  background:rgba(42,90,138,0.2);color:var(--blue3);border:0.5px solid rgba(74,138,192,0.3);
+}
+
+/* ──────────────────────────────────────────────
+   DASHBOARD TABS
+────────────────────────────────────────────── */
+.dash-tabs{display:flex;gap:6px;padding:16px 28px 0;}
+.dash-tab{
+  padding:7px 16px;border-radius:8px;font-size:12px;font-family:var(--font-m);
+  border:0.5px solid var(--b);background:transparent;color:var(--muted);
+  cursor:pointer;white-space:nowrap;transition:all 0.2s;letter-spacing:0.04em;
+}
+.dash-tab:hover{background:rgba(212,160,50,0.08);color:var(--muted2);}
+.dash-tab.active{background:rgba(212,160,50,0.14);color:var(--gold2);border-color:var(--gold);}
+
+/* ──────────────────────────────────────────────
+   MAIN GRID
+────────────────────────────────────────────── */
+.main-grid{padding:20px 28px 16px;display:grid;grid-template-columns:1fr 300px;gap:20px;}
+
+/* ── CARD BASE ── */
+.card{background:var(--s1);border:0.5px solid var(--b);border-radius:var(--r);overflow:hidden;}
+.card-head{padding:13px 18px 11px;border-bottom:0.5px solid var(--b);display:flex;align-items:center;gap:9px;}
+.card-lbl{font-family:var(--font-m);font-size:10px;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;}
+.card-body{padding:18px;}
+
+/* ── PILL ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-family:var(--font-m);}
+.p-gold{background:rgba(212,160,50,0.14);color:var(--gold2);border:0.5px solid rgba(212,160,50,0.3);}
+.p-green{background:rgba(46,125,79,0.18);color:var(--green3);border:0.5px solid rgba(77,168,106,0.3);}
+.p-red{background:rgba(160,48,48,0.22);color:#F08080;border:0.5px solid rgba(160,48,48,0.38);}
+
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:flex-start;}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.step-line{position:absolute;top:17px;left:50%;width:100%;height:2px;background:var(--s3);z-index:0;transition:background 0.5s;}
+.step-line.done{background:linear-gradient(90deg,var(--green),var(--gold));}
+.step-line.act{background:linear-gradient(90deg,var(--gold),var(--s3));}
+.step-circ{
+  width:34px;height:34px;border-radius:50%;border:2px solid var(--s3);background:var(--s2);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  position:relative;z-index:1;transition:all 0.4s;
+}
+.step-circ.done{border-color:var(--green);background:rgba(46,125,79,0.2);}
+.step-circ.act{border-color:var(--gold);background:rgba(212,160,50,0.15);box-shadow:0 0 16px rgba(212,160,50,0.35);}
+.step-lbl{font-size:11px;color:var(--muted);margin-top:9px;text-align:center;max-width:76px;line-height:1.35;}
+.step-lbl.done{color:var(--green3);}
+.step-lbl.act{color:var(--gold2);font-weight:600;}
+.step-dt{font-family:var(--font-m);font-size:9px;color:var(--muted);margin-top:2px;}
+
+/* ── CHART ── */
+.chart-wrap{height:200px;position:relative;}
+
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.metric{background:var(--s2);border:0.5px solid var(--b);border-radius:9px;padding:13px 14px;}
+.ml{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--font-m);}
+.mv{font-size:20px;font-weight:600;font-family:var(--font-d);color:var(--gold2);margin-top:4px;}
+.ms{font-size:11px;color:var(--muted);margin-top:2px;}
+.mv.g{color:var(--green3);}.mv.r{color:#F08080;}
+
+/* ── SIDEBAR ── */
+.sidebar{display:flex;flex-direction:column;gap:16px;}
+.status-wrap{text-align:center;padding:4px 0 12px;}
+.status-ring{
+  width:90px;height:90px;border-radius:50%;margin:0 auto 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2.5px solid var(--gold);
+  box-shadow:0 0 28px rgba(212,160,50,0.2),inset 0 0 22px rgba(212,160,50,0.05);
+  transition:all 0.4s;
+}
+.status-ring.g{border-color:var(--green);box-shadow:0 0 28px rgba(46,125,79,0.28);}
+.status-ring.r{border-color:var(--red2);box-shadow:0 0 28px rgba(160,48,48,0.32);}
+.si{font-size:28px;}.sl{font-family:var(--font-m);font-size:9px;letter-spacing:0.1em;color:var(--gold);margin-top:3px;}
+.status-desc{font-size:12px;color:var(--muted);line-height:1.6;padding:0 4px;}
+
+/* USDC */
+.usdc-card{background:linear-gradient(135deg,rgba(30,74,46,0.3) 0%,var(--s1) 65%);}
+.usdc-amount{font-family:var(--font-d);font-size:28px;font-weight:700;color:var(--green3);margin:7px 0 3px;}
+.usdc-sub{font-family:var(--font-m);font-size:11px;color:var(--muted);}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid rgba(212,160,50,0.07);font-size:12px;}
+.drow:last-child{border-bottom:none;}
+.dk{color:var(--muted);}.dv{font-family:var(--font-m);color:var(--text);}
+.dv.g{color:var(--green3);}.dv.gold{color:var(--gold);}
+
+/* ORACLE FEED */
+.feed{display:flex;flex-direction:column;gap:6px;max-height:156px;overflow-y:auto;}
+.fi{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--s2);}
+.fd{width:7px;height:7px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.fd.ok{background:var(--green3);box-shadow:0 0 5px var(--green3);}
+.fd.w{background:var(--gold);box-shadow:0 0 5px var(--gold);}
+.ft{font-size:11px;color:var(--muted2);line-height:1.5;}
+.ft b{color:var(--text);font-weight:600;}
+.ft-time{font-family:var(--font-m);font-size:9px;color:var(--muted);display:block;margin-top:1px;}
+
+/* BOTTOM */
+.bottom-grid{padding:0 28px 36px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.code-block{
+  background:#060301;border:0.5px solid var(--b);border-radius:9px;
+  padding:14px 16px;font-family:var(--font-m);font-size:11px;line-height:1.8;
+  color:var(--muted2);overflow-x:auto;
+}
+.ck{color:var(--blue3);}.cf{color:var(--green3);}.cv{color:var(--gold2);}.cc{color:rgba(244,232,208,0.28);}
+
+/* ──────────────────────────────────────────────
+   ANIMATIONS
+────────────────────────────────────────────── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.fadein{animation:fadeIn 0.35s ease forwards;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:860px){
+  .main-grid{grid-template-columns:1fr;}
+  .bottom-grid{grid-template-columns:1fr;}
+  .hero{flex-direction:column;}
+  .oracle-grid{grid-template-columns:1fr;}
+  .tut-steps-nav{gap:4px;}
+  .tut-step-btn{min-width:70px;padding:7px 10px;}
+  .topbar{padding:12px 16px;}
+  .main-grid,.bottom-grid,.dash-tabs,.state-tabs,.hero{padding-left:16px;padding-right:16px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ── TOPBAR ── -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">🍫</div>
+    <div>
+      <div class="brand-name">Cacao Chain</div>
+      <div class="brand-sub">TABASCO, MX → BASILEA, CH &nbsp;·&nbsp; WEB3 ESCROW DApp</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="tutorial-btn" onclick="openTutorial()">
+      <span class="tb-icon">🎓</span>
+      <span>Aprender con Tutorial</span>
+    </button>
+    <div class="net-pill"><span class="blink"></span>Sepolia Testnet</div>
+    <button class="wallet-btn" onclick="toggleWallet()">
+      <div id="wdot"></div>
+      <span id="wlabel">Connect Wallet</span>
+    </button>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Exportación de cacao orgánico<br>de <em>Tabasco</em> a Suiza 🇨🇭</h1>
+    <p>Esta DApp simula cómo un <b>Smart Contract</b> automatiza el pago al exportador cuando el sensor IoT confirma que el cacao llegó en condiciones óptimas al puerto de Amberes.</p>
+    <div class="hero-chips">
+      <span class="chip chip-blue">🏫 Proyecto PBL</span>
+      <span class="chip chip-gold">📚 Arquitectura Smart Contracts</span>
+      <span class="chip chip-green">🔗 Blockchain · Oráculos · Escrow</span>
+    </div>
+  </div>
+  <div class="hero-map">
+    <div style="font-family:var(--font-m);font-size:10px;letter-spacing:0.12em;color:var(--gold);margin-bottom:8px;text-transform:uppercase;">Ruta del embarque</div>
+    <div class="route-step"><div class="route-icon">🌿</div><div class="route-info"><div class="route-city">Tabasco, México</div><div class="route-detail">Origen · Cacao orgánico</div></div></div>
+    <div class="route-arrow">↓ 23 días · MSC Aurora</div>
+    <div class="route-step"><div class="route-icon">⚓</div><div class="route-info"><div class="route-city">Puerto de Amberes</div><div class="route-detail">Destino · e-B/L confirmado</div></div></div>
+    <div class="route-arrow">↓ 1 día · Camión</div>
+    <div class="route-step"><div class="route-icon">🍫</div><div class="route-info"><div class="route-city">Basilea, Suiza</div><div class="route-detail">Entrega final · Chocolatera</div></div></div>
+  </div>
+</section>
+
+<!-- ── DASHBOARD TABS ── -->
+<div class="dash-tabs" style="padding-top:20px;">
+  <button class="dash-tab" onclick="setDash('Funded')">Funded</button>
+  <button class="dash-tab active" onclick="setDash('InTransit')">En Tránsito</button>
+  <button class="dash-tab" onclick="setDash('Arrived')">Llegó</button>
+  <button class="dash-tab" onclick="setDash('Completed')">Pago Liberado ✓</button>
+  <button class="dash-tab" onclick="setDash('Disputed')">Disputa ⚠</button>
+</div>
+
+<!-- ── MAIN GRID ── -->
+<div class="main-grid">
+  <!-- LEFT -->
+  <div style="display:flex;flex-direction:column;gap:18px;">
+
+    <!-- Stepper -->
+    <div class="card">
+      <div class="card-head">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--gold);"></div>
+        <span class="card-lbl">Progreso del embarque</span>
+        <span class="pill p-gold" id="state-badge" style="margin-left:auto;">● EN TRÁNSITO</span>
+      </div>
+      <div class="card-body"><div class="stepper" id="stepper"></div></div>
+    </div>
+
+    <!-- Temp chart -->
+    <div class="card">
+      <div class="card-head">
+        <div class="blink"></div>
+        <span class="card-lbl">Monitoreo de temperatura IoT — Sensor FMC130</span>
+        <span style="margin-left:auto;font-family:var(--font-m);font-size:11px;color:var(--muted);" id="live-t">Última: 17.0°C</span>
+      </div>
+      <div class="card-body" style="padding:13px 16px 16px;">
+        <div class="chart-wrap"><canvas id="tempChart" role="img" aria-label="Temperatura del contenedor durante el trayecto Tabasco a Basilea">Lecturas: 17.2, 19.1, 18.5, 17.9, 16.8, 17.0°C</canvas></div>
+        <div class="metrics">
+          <div class="metric"><div class="ml">Promedio ruta</div><div class="mv" id="m-avg">17.7°C</div><div class="ms">Umbral ≤ 20°C</div></div>
+          <div class="metric"><div class="ml">Temperatura pico</div><div class="mv r" id="m-max">19.1°C</div><div class="ms">📍 Golfo de México</div></div>
+          <div class="metric"><div class="ml">Reportes oracle</div><div class="mv g">6</div><div class="ms">cada 6 horas</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-head"><span class="card-lbl">Estado del contrato</span></div>
+      <div class="card-body status-wrap">
+        <div class="status-ring" id="st-ring"><div class="si" id="st-icon">🚢</div><div class="sl" id="st-lbl">EN TRÁNSITO</div></div>
+        <p class="status-desc" id="st-desc">Contenedor en ruta. El oráculo IoT reporta temperatura cada 6 horas.</p>
+      </div>
+    </div>
+
+    <div class="card usdc-card">
+      <div class="card-head"><span class="card-lbl">Stablecoins bloqueadas</span></div>
+      <div class="card-body">
+        <div class="usdc-amount">$50,000</div>
+        <div class="usdc-sub">USDC · ERC-20 · Escrow</div>
+        <div style="margin-top:13px;">
+          <div class="drow"><span class="dk">Contrato</span><span class="dv gold">0x5FbD...0aa3</span></div>
+          <div class="drow"><span class="dk">Exportador</span><span class="dv">0xAbC4...1F2E</span></div>
+          <div class="drow"><span class="dk">Importador</span><span class="dv">0xDeF7...9B3C</span></div>
+          <div class="drow"><span class="dk">e-B/L Ref.</span><span class="dv g">CACAO-TAB-BSL-001</span></div>
+          <div class="drow"><span class="dk">Umbral temp.</span><span class="dv">≤ 20°C</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="blink"></div><span class="card-lbl">Eventos del oráculo</span></div>
+      <div class="card-body" style="padding:12px 14px;">
+        <div class="feed" id="oracle-feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── BOTTOM ── -->
+<div class="bottom-grid">
+  <div class="card">
+    <div class="card-head"><span style="font-size:14px;">📄</span><span class="card-lbl">CacaoEscrow.sol — Lógica principal</span></div>
+    <div class="card-body" style="padding:13px 16px;">
+      <div class="code-block">
+<span class="cc">// OpenZeppelin v5: Ownable + Pausable</span>
+<span class="ck">enum</span> State { Created, Funded, InTransit,
+             Arrived, Completed, Disputed }
+
+<span class="ck">function</span> <span class="cf">updateDeliveryStatus</span>(
+  <span class="ck">bool</span> _arrived, <span class="ck">int256</span> _avgTemp
+) <span class="ck">external</span> onlyOracle {
+
+  <span class="ck">if</span> (_arrived <span class="ck">&amp;&amp;</span> _avgTemp &lt;= <span class="cv">tempThreshold</span>) {
+    _releaseFunds(); <span class="cc">// ✅ Pago automático</span>
+  } <span class="ck">else if</span> (_arrived) {
+    state = State.<span class="cv">Disputed</span>; <span class="cc">// ⚠️ Disputa</span>
+  }
+}</div>
+      <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;">
+        <span class="chip chip-green">OpenZeppelin v5</span>
+        <span class="chip chip-gold">ReentrancyGuard</span>
+        <span class="chip chip-blue">Ethers v6</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span style="font-size:14px;">⚡</span><span class="card-lbl">¿Por qué un Smart Contract?</span></div>
+    <div class="card-body" style="padding:13px 16px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--s2);border-radius:9px;">
+          <span style="font-size:20px;">🤝</span>
+          <div><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">Sin intermediarios</div><div style="font-size:11px;color:var(--muted);">El pago se libera automáticamente. No se necesita un banco ni aprobación manual.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--s2);border-radius:9px;">
+          <span style="font-size:20px;">🔒</span>
+          <div><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">Fondos seguros (Escrow)</div><div style="font-size:11px;color:var(--muted);">Los $50,000 USDC quedan bloqueados en el contrato. Ni el exportador ni el importador los pueden tomar unilateralmente.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--s2);border-radius:9px;">
+          <span style="font-size:20px;">📡</span>
+          <div><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">Oráculos verifican el mundo real</div><div style="font-size:11px;color:var(--muted);">Sensores IoT y APIs portuarias alimentan al contrato con datos reales confiables.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TUTORIAL OVERLAY
+══════════════════════════════════════ -->
+<div class="overlay hidden" id="overlay" onclick="handleOverlayClick(event)">
+<div class="tutorial-modal" id="tut-modal">
+
+  <div class="tut-top">
+    <button class="tut-close" onclick="closeTutorial()">✕</button>
+    <div class="tut-pretitle">🎓 Proyecto PBL · Arquitectura Web3</div>
+    <div class="tut-title">¿Cómo funciona un Smart Contract?</div>
+    <div class="tut-subtitle">Aprende paso a paso la arquitectura de un contrato inteligente usando el caso real de exportación de cacao de Tabasco a Suiza.</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="tut-progress">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:16.6%"></div></div>
+    <span class="prog-label" id="prog-label">Paso 1 de 6</span>
+  </div>
+
+  <!-- Steps nav -->
+  <div class="tut-steps-nav" id="tut-steps-nav"></div>
+
+  <!-- Slides -->
+  <div class="tut-content">
+
+    <!-- SLIDE 1: ¿Qué es un Smart Contract? -->
+    <div class="tut-slide active" id="slide-1">
+      <div class="tut-lead">¿Qué es un Smart Contract? 🤔</div>
+      <div class="tut-body">
+        Imagina que haces un trato con alguien de otro país. Normalmente necesitas un banco, abogados y mucho papeleo. Un <em>Smart Contract</em> es como un <b>acuerdo automático en código</b> que vive en la blockchain y se ejecuta solo cuando se cumplen las condiciones.
+      </div>
+      <div class="callout">
+        <div class="callout-label">💡 Analogía del día a día</div>
+        <div class="callout-body">Piensa en una <b>máquina expendedora</b>: metes dinero (condición 1), seleccionas tu bebida (condición 2) y la máquina te la da automáticamente. <b>Nadie tiene que aprobar nada.</b> Un Smart Contract funciona igual, pero con millones de dólares y a nivel internacional.</div>
+      </div>
+      <div class="tut-body">
+        En nuestro proyecto, el contrato <b>CacaoEscrow</b> retiene $50,000 USDC y los libera al exportador mexicano solo cuando el cacao llega en perfectas condiciones a Suiza. 🇨🇭
+      </div>
+    </div>
+
+    <!-- SLIDE 2: El Proyecto -->
+    <div class="tut-slide" id="slide-2">
+      <div class="tut-lead">El Reto: Exportar Cacao de Tabasco a Suiza 🌿→🍫</div>
+      <div class="tut-body">
+        Una cooperativa de productores en <b>Tabasco, México</b> quiere exportar cacao orgánico a una chocolatera premium en <b>Basilea, Suiza</b>. El problema: ¿cómo garantizar el pago sin depender de bancos intermediarios?
+      </div>
+      <div class="oracle-grid">
+        <div class="oracle-card" style="grid-column:span 2;border-color:rgba(212,160,50,0.3);">
+          <div class="oc-icon">🎯</div>
+          <div class="oc-name">El Reto PBL</div>
+          <div class="oc-role">Diseñar un Smart Contract que: <b>(1)</b> bloquee el pago en garantía, <b>(2)</b> verifique la entrega con datos reales, y <b>(3)</b> libere los fondos automáticamente si todo está bien.</div>
+        </div>
+        <div class="oracle-card">
+          <div class="oc-icon">🌿</div>
+          <div class="oc-name">Exportador</div>
+          <div class="oc-role">Cooperativa Cacao Tabasco S.C. Quiere recibir el pago sin riesgos de impago.</div>
+        </div>
+        <div class="oracle-card">
+          <div class="oc-icon">🍫</div>
+          <div class="oc-name">Importador</div>
+          <div class="oc-role">Chocolatera Alpina AG, Basilea. Quiere pagar solo si el cacao llega en condiciones.</div>
+        </div>
+      </div>
+      <div class="callout green">
+        <div class="callout-label">✅ La solución Web3</div>
+        <div class="callout-body">Los $50,000 USDC quedan <b>bloqueados en el Smart Contract</b> (como un notario digital). Ni el exportador ni el importador pueden tocarlos hasta que la condición se cumpla.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Lógica If-Then -->
+    <div class="tut-slide" id="slide-3">
+      <div class="tut-lead">Lógica Condicional: SI… ENTONCES… 🧠</div>
+      <div class="tut-body">
+        El corazón de cualquier Smart Contract es su <em>lógica condicional</em>. Es exactamente como en programación: <b>if (condición) { acción }</b>. Vamos a diseñar el pseudocódigo de nuestro contrato:
+      </div>
+      <div class="ifthen">
+        <div class="ifthen-row">
+          <span class="ifthen-tag tag-if">SI</span>
+          <div class="ifthen-text">El sensor IoT confirma que la <b>temperatura promedio fue ≤ 20°C</b> durante todo el trayecto</div>
+        </div>
+        <div class="ifthen-row">
+          <span class="ifthen-tag tag-and">Y</span>
+          <div class="ifthen-text">El sistema portuario (e-B/L) confirma que el cargamento fue <b>"recibido"</b> en el destino</div>
+        </div>
+        <div class="ifthen-row">
+          <span class="ifthen-tag tag-then">ENTONCES</span>
+          <div class="ifthen-text"><b>Liberar automáticamente</b> los $50,000 USDC al exportador de Tabasco ✅</div>
+        </div>
+        <div class="ifthen-row">
+          <span class="ifthen-tag tag-else">SI NO</span>
+          <div class="ifthen-text">El contrato entra en estado <b>Disputa</b> y un árbitro neutral decide manualmente ⚠️</div>
+        </div>
+      </div>
+      <div class="callout blue">
+        <div class="callout-label">💻 Así se ve en Solidity</div>
+        <div class="callout-body">
+          <code style="font-size:12px;line-height:1.8;display:block;">
+            <span style="color:var(--blue3);">if</span> (_arrived <span style="color:var(--blue3);">&amp;&amp;</span> _avgTemp &lt;= <span style="color:var(--gold2);">tempThreshold</span>) {<br>
+            &nbsp;&nbsp;_releaseFunds(); <span style="color:rgba(244,232,208,0.3);">// Pago automático</span><br>
+            } <span style="color:var(--blue3);">else</span> {<br>
+            &nbsp;&nbsp;state = State.<span style="color:var(--gold2);">Disputed</span>;<br>
+            }
+          </code>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Oráculos -->
+    <div class="tut-slide" id="slide-4">
+      <div class="tut-lead">¿Quiénes son los Oráculos? 📡</div>
+      <div class="tut-body">
+        Los Smart Contracts viven en la blockchain y <b>no pueden leer el mundo real por sí solos</b>. Necesitan "mensajeros" confiables llamados <em>Oráculos</em> que traen datos del mundo físico a la blockchain.
+      </div>
+      <div class="oracle-grid">
+        <div class="oracle-card">
+          <div class="oc-icon">🌡️</div>
+          <div class="oc-name">Oráculo IoT</div>
+          <div class="oc-role"><b>Sensor Teltonika FMC130</b> instalado en el contenedor. Transmite temperatura y GPS cada 6 horas vía MQTT.</div>
+        </div>
+        <div class="oracle-card">
+          <div class="oc-icon">🚢</div>
+          <div class="oc-name">Oráculo Portuario</div>
+          <div class="oc-role"><b>DCSA Track & Trace API</b> (estándar internacional). Confirma el e-B/L y el estado de llegada al puerto.</div>
+        </div>
+        <div class="oracle-card">
+          <div class="oc-icon">⚖️</div>
+          <div class="oc-name">Árbitro Digital</div>
+          <div class="oc-role"><b>Multisig wallet</b> de 3 firmas (exportador + importador + cámara de comercio). Solo actúa en disputas.</div>
+        </div>
+        <div class="oracle-card">
+          <div class="oc-icon">💱</div>
+          <div class="oc-name">Oráculo de Precio</div>
+          <div class="oc-role"><b>Chainlink Price Feed</b> para convertir el precio del cacao en USDC al tipo de cambio del día del contrato.</div>
+        </div>
+      </div>
+      <div class="callout">
+        <div class="callout-label">🔐 ¿Por qué son confiables?</div>
+        <div class="callout-body">En el contrato, solo la dirección <b>ORACLE_ADDRESS</b> puede llamar la función <code>updateDeliveryStatus()</code>. Si alguien más intenta llamarla, el contrato la rechaza automáticamente.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: El flujo completo -->
+    <div class="tut-slide" id="slide-5">
+      <div class="tut-lead">El flujo completo, paso a paso 🗺️</div>
+      <div class="tut-body">Así funciona el ciclo de vida completo de nuestro contrato <b>CacaoEscrow</b>:</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0;">
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--s2);border-radius:9px;border-left:3px solid var(--blue2);">
+          <div style="background:rgba(42,90,138,0.35);color:var(--blue3);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-m);flex-shrink:0;margin-top:1px;">1</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">Deploy del contrato</div><div style="font-size:12px;color:var(--muted);">El importador suizo y el exportador mexicano acuerdan las condiciones y despliegan el contrato en Ethereum.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--s2);border-radius:9px;border-left:3px solid var(--gold);">
+          <div style="background:rgba(212,160,50,0.25);color:var(--gold2);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-m);flex-shrink:0;margin-top:1px;">2</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">Fondeo del escrow</div><div style="font-size:12px;color:var(--muted);">El importador deposita $50,000 USDC en el contrato. Los fondos quedan bloqueados (nadie puede tocarlos).</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--s2);border-radius:9px;border-left:3px solid var(--green2);">
+          <div style="background:rgba(46,125,79,0.3);color:var(--green3);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-m);flex-shrink:0;margin-top:1px;">3</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">El barco zarpa</div><div style="font-size:12px;color:var(--muted);">El exportador confirma la salida del puerto de Coatzacoalcos. El contrato entra en estado "InTransit".</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--s2);border-radius:9px;border-left:3px solid var(--green2);">
+          <div style="background:rgba(46,125,79,0.3);color:var(--green3);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-m);flex-shrink:0;margin-top:1px;">4</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">El oráculo reporta datos</div><div style="font-size:12px;color:var(--muted);">Cada 6h, el script del oráculo lee el sensor IoT y envía la temperatura al contrato. Al llegar a Basilea, reporta <code>arrived=true</code>.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:rgba(46,125,79,0.12);border-radius:9px;border-left:3px solid var(--green3);">
+          <div style="background:rgba(46,125,79,0.4);color:var(--green3);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--font-m);flex-shrink:0;margin-top:1px;">5</div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--green3);margin-bottom:2px;">¡Pago automático! 🎉</div><div style="font-size:12px;color:var(--muted);">Si temp ≤ 20°C: $50,000 USDC van directamente al exportador. Sin bancos. Sin esperas. En segundos.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Quiz -->
+    <div class="tut-slide" id="slide-6">
+      <div class="tut-lead">¡Pon a prueba lo aprendido! 🧩</div>
+      <div class="tut-body">Responde la siguiente pregunta para completar el tutorial:</div>
+
+      <div style="margin-top:4px;">
+        <div class="quiz-q">En el contrato CacaoEscrow, ¿qué pasa si el sensor IoT reporta una temperatura promedio de <b>21.5°C</b> al llegar a Basilea?</div>
+        <div class="quiz-opts" id="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz(0)">Los $50,000 USDC se liberan automáticamente al exportador.</button>
+          <button class="quiz-opt" onclick="answerQuiz(1)">El contrato entra en estado <b>Disputed</b> y se notifica al árbitro.</button>
+          <button class="quiz-opt" onclick="answerQuiz(2)">El contrato se cancela y los fondos vuelven al importador.</button>
+          <button class="quiz-opt" onclick="answerQuiz(3)">No pasa nada; el oráculo necesita enviar más lecturas.</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb">
+          <b>✅ ¡Correcto!</b> Como 21.5°C &gt; 20°C (el umbral), el contrato no puede liberar los fondos automáticamente. En lugar de eso, entra en estado <b>Disputed</b> para que el árbitro (multisig) decida con más información.
+        </div>
+      </div>
+
+      <div id="quiz-done" style="display:none;margin-top:16px;padding:16px;background:linear-gradient(135deg,rgba(46,125,79,0.2),rgba(212,160,50,0.1));border-radius:12px;border:0.5px solid rgba(77,168,106,0.35);text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">🎉</div>
+        <div style="font-family:var(--font-d);font-size:18px;color:var(--gold2);margin-bottom:6px;">¡Tutorial completado!</div>
+        <div style="font-size:13px;color:var(--muted2);line-height:1.65;max-width:380px;margin:0 auto;">Ahora ya entiendes cómo funciona un Smart Contract de escrow con oráculos. Explora el dashboard para ver la simulación en vivo.</div>
+        <button onclick="closeTutorial()" style="margin-top:14px;padding:10px 28px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#8A5A08);border:none;color:#1A0A00;font-family:var(--font-b);font-size:13px;font-weight:700;cursor:pointer;">Ver el Dashboard →</button>
+      </div>
+    </div>
+  </div><!-- /tut-content -->
+
+  <!-- Footer nav -->
+  <div class="tut-footer">
+    <button class="tut-nav-btn btn-prev" id="btn-prev" onclick="tutNav(-1)">← Anterior</button>
+    <span class="tut-badge" id="tut-badge-lbl">INTRO</span>
+    <button class="tut-nav-btn btn-next" id="btn-next" onclick="tutNav(1)">Siguiente →</button>
+  </div>
+
+</div><!-- /tutorial-modal -->
+</div><!-- /overlay -->
+
+</div><!-- /page -->
+
+<script>
+// ─────────────────── DATA ───────────────────
+const STEPS_DATA = [
+  {name:'Salida\nTabasco',  date:'Sep 1',  icon:'📦'},
+  {name:'En\nOcéano',       date:'Sep 12', icon:'🌊'},
+  {name:'Puerto\nAmberes',  date:'Sep 23', icon:'⚓'},
+  {name:'Pago\nLiberado',   date:'—',      icon:'💵'},
+];
+const DASH_STATES = {
+  Funded:    {step:0,icon:'🔐',lbl:'FONDOS BLOQUEADOS',ring:'',badge:'p-gold',  btxt:'● FONDOS BLOQUEADOS',desc:'El importador depositó $50,000 USDC. Fondos en garantía. Esperando confirmación de salida.'},
+  InTransit: {step:2,icon:'🚢',lbl:'EN TRÁNSITO',      ring:'',badge:'p-gold',  btxt:'● EN TRÁNSITO',      desc:'Contenedor en ruta. El oráculo IoT reporta temperatura cada 6 horas.'},
+  Arrived:   {step:3,icon:'✅',lbl:'LLEGÓ',            ring:'g',badge:'p-green', btxt:'✓ LLEGÓ',            desc:'Oráculo confirmó llegada a Basilea. Verificando temperatura promedio del trayecto.'},
+  Completed: {step:4,icon:'💵',lbl:'PAGO LIBERADO',    ring:'g',badge:'p-green', btxt:'✓ PAGO LIBERADO',   desc:'¡$50,000 USDC enviados al exportador! Temperatura 17.7°C estuvo dentro del rango ✅'},
+  Disputed:  {step:3,icon:'⚠️',lbl:'EN DISPUTA',       ring:'r',badge:'p-red',   btxt:'⚠ EN DISPUTA',       desc:'Temperatura excedió 20°C. Contrato en disputa. El árbitro multisig tomará la decisión.'},
+};
+const FEED_DATA = [
+  {dot:'ok',time:'Sep 24 · 06:47',text:'<b>Llegada confirmada</b> — Puerto Basilea. ATA 06:47 UTC. Aduana OK.'},
+  {dot:'ok',time:'Sep 23 · 14:00',text:'<b>Temp 16.8°C</b> — Puerto de Amberes. Documentación en proceso.'},
+  {dot:'w', time:'Sep 18 · 16:00',text:'<b>Temp 17.9°C</b> — Bahía de Vizcaya. Leve oscilación, dentro del rango.'},
+  {dot:'ok',time:'Sep 12 · 09:15',text:'<b>Temp 18.5°C</b> — Gibraltar. Sistema de frío estable.'},
+  {dot:'w', time:'Sep 05 · 14:30',text:'<b>Temp 19.1°C</b> — Golfo de México. Máxima registrada. Aún ≤ 20°C.'},
+  {dot:'ok',time:'Sep 01 · 08:00',text:'<b>Salida confirmada</b> — Puerto Coatzacoalcos. e-B/L emitido.'},
+];
+const TEMPS = [17.2, 19.1, 18.5, 17.9, 16.8, 17.0];
+
+const TUT_STEPS = [
+  {icon:'🤔',label:'¿Qué es un\nSmart Contract?'},
+  {icon:'🎯',label:'El Proyecto\nCacao Chain'},
+  {icon:'🧠',label:'Lógica\nSI…ENTONCES'},
+  {icon:'📡',label:'Los\nOráculos'},
+  {icon:'🗺️',label:'Flujo\nCompleto'},
+  {icon:'🧩',label:'Quiz\nFinal'},
+];
+
+// ─────────────────── STATE ───────────────────
+let walletOn = false;
+let tutStep  = 0;
+let quizDone = false;
+let chartInst = null;
+
+// ─────────────────── DASHBOARD ───────────────────
+function buildStepper(activeIdx) {
+  const el = document.getElementById('stepper');
+  el.innerHTML = '';
+  STEPS_DATA.forEach((s, i) => {
+    const done   = i < activeIdx;
+    const active = i === activeIdx;
+    const div = document.createElement('div');
+    div.className = 'step fadein';
+    div.style.animationDelay = (i * 0.06) + 's';
+    let line = '';
+    if (i < STEPS_DATA.length - 1) {
+      const cls = done ? 'done' : active ? 'act' : '';
+      line = `<div class="step-line ${cls}"></div>`;
+    }
+    div.innerHTML = `
+      ${line}
+      <div class="step-circ ${done?'done':active?'act':''}">${done?'✓':s.icon}</div>
+      <div class="step-lbl ${done?'done':active?'act':''}">${s.name.replace('\n','<br>')}</div>
+      <div class="step-dt">${(done||active)?s.date:''}</div>`;
+    el.appendChild(div);
+  });
+}
+
+function setDash(name) {
+  const s = DASH_STATES[name];
+  buildStepper(s.step);
+  const badge = document.getElementById('state-badge');
+  badge.className = 'pill ' + s.badge;
+  badge.textContent = s.btxt;
+  const ring = document.getElementById('st-ring');
+  ring.className = 'status-ring ' + s.ring;
+  document.getElementById('st-icon').textContent = s.icon;
+  document.getElementById('st-lbl').textContent  = s.lbl;
+  document.getElementById('st-desc').textContent = s.desc;
+  document.querySelectorAll('.dash-tab').forEach((t, i) => {
+    const names = ['Funded','InTransit','Arrived','Completed','Disputed'];
+    t.classList.toggle('active', names[i] === name);
+  });
+}
+
+function buildFeed() {
+  document.getElementById('oracle-feed').innerHTML =
+    FEED_DATA.map(f =>
+      `<div class="fi"><div class="fd ${f.dot}"></div><div class="ft">${f.text}<span class="ft-time">${f.time}</span></div></div>`
+    ).join('');
+}
+
+function buildChart() {
+  const avg = TEMPS.reduce((a,b)=>a+b,0)/TEMPS.length;
+  document.getElementById('m-avg').textContent = avg.toFixed(1)+'°C';
+  document.getElementById('m-max').textContent = Math.max(...TEMPS).toFixed(1)+'°C';
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart(document.getElementById('tempChart'), {
+    type:'line',
+    data:{
+      labels:['Sep 1','Sep 5','Sep 12','Sep 18','Sep 23','Sep 24'],
+      datasets:[
+        {label:'Temp °C',data:TEMPS,
+         borderColor:'#D4A032',backgroundColor:'rgba(212,160,50,0.07)',
+         pointBackgroundColor:TEMPS.map(t=>t>20?'#D45050':'#D4A032'),
+         pointRadius:5,pointHoverRadius:7,borderWidth:2,tension:0.42,fill:true},
+        {label:'Umbral 20°C',data:Array(6).fill(20),
+         borderColor:'rgba(160,48,48,0.55)',borderWidth:1.5,borderDash:[7,5],
+         pointRadius:0,fill:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:'#1A0F07',borderColor:'rgba(212,160,50,0.25)',borderWidth:1,
+          titleColor:'#F0C060',bodyColor:'#F4E8D0',padding:10,
+          callbacks:{label:c=>` ${c.parsed.y.toFixed(1)}°C`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(212,160,50,0.06)',lineWidth:0.5},
+           ticks:{color:'rgba(244,232,208,0.38)',font:{size:10,family:'DM Mono'},maxRotation:0}},
+        y:{min:14,max:22,grid:{color:'rgba(212,160,50,0.06)',lineWidth:0.5},
+           ticks:{color:'rgba(244,232,208,0.38)',font:{size:10,family:'DM Mono'},
+                  callback:v=>v+'°C',stepSize:2}}
+      }
+    }
+  });
+}
+
+function toggleWallet() {
+  walletOn = !walletOn;
+  const dot = document.getElementById('wdot');
+  const lbl = document.getElementById('wlabel');
+  if (walletOn) {
+    dot.style.background = '#48A86A';
+    dot.style.boxShadow  = '0 0 7px #48A86A';
+    lbl.textContent = '0xAbC4...1F2E';
+  } else {
+    dot.style.background = '#555';
+    dot.style.boxShadow  = 'none';
+    lbl.textContent = 'Connect Wallet';
+  }
+}
+
+// ─────────────────── TUTORIAL ───────────────────
+function buildTutNav() {
+  const nav = document.getElementById('tut-steps-nav');
+  nav.innerHTML = TUT_STEPS.map((s, i) => `
+    <div class="tut-step-btn ${i===0?'active':''} ${i===0?'done':''}" id="tsb-${i}" onclick="goToSlide(${i})">
+      <div class="tsb-num">${s.icon}</div>
+      <div class="tsb-label">${s.label.replace('\n','<br>')}</div>
+    </div>`).join('');
+}
+
+function updateTutUI() {
+  const total = TUT_STEPS.length;
+  // progress
+  document.getElementById('prog-fill').style.width = ((tutStep+1)/total*100) + '%';
+  document.getElementById('prog-label').textContent = `Paso ${tutStep+1} de ${total}`;
+  // slides
+  document.querySelectorAll('.tut-slide').forEach((s,i)=>{
+    s.classList.toggle('active', i===tutStep);
+  });
+  // nav buttons
+  document.getElementById('tut-steps-nav').querySelectorAll('.tut-step-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active', i===tutStep);
+    btn.classList.toggle('done', i<tutStep);
+  });
+  // badge label
+  const badges = ['INTRO','PROYECTO','LÓGICA','ORÁCULOS','FLUJO','QUIZ'];
+  document.getElementById('tut-badge-lbl').textContent = badges[tutStep] || '';
+  // prev btn
+  document.getElementById('btn-prev').style.visibility = tutStep===0 ? 'hidden' : 'visible';
+  // next btn
+  const nextBtn = document.getElementById('btn-next');
+  if (tutStep === total-1) {
+    nextBtn.textContent = quizDone ? 'Finalizar ✓' : 'Responde el quiz';
+    nextBtn.disabled = !quizDone;
+  } else {
+    nextBtn.textContent = 'Siguiente →';
+    nextBtn.disabled = false;
+  }
+}
+
+function goToSlide(idx) {
+  tutStep = idx;
+  updateTutUI();
+}
+
+function tutNav(dir) {
+  const total = TUT_STEPS.length;
+  if (dir === 1 && tutStep === total-1) { closeTutorial(); return; }
+  tutStep = Math.max(0, Math.min(total-1, tutStep + dir));
+  updateTutUI();
+}
+
+function openTutorial() {
+  tutStep = 0;
+  quizDone = false;
+  // reset quiz
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.remove('correct','wrong');b.disabled=false;});
+  document.getElementById('quiz-fb').className = 'quiz-feedback';
+  document.getElementById('quiz-done').style.display = 'none';
+  buildTutNav();
+  updateTutUI();
+  document.getElementById('overlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTutorial() {
+  document.getElementById('overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('overlay')) closeTutorial();
+}
+
+// ─────────────────── QUIZ ───────────────────
+function answerQuiz(idx) {
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(b => b.disabled = true);
+  const fb = document.getElementById('quiz-fb');
+  if (idx === 1) {
+    opts[1].classList.add('correct');
+    fb.className = 'quiz-feedback show ok';
+    fb.innerHTML = '<b>✅ ¡Correcto!</b> Como 21.5°C &gt; 20°C (el umbral de <code>tempThreshold</code>), el contrato no libera los fondos. Entra en estado <b>Disputed</b> para que el árbitro decida con más información.';
+    quizDone = true;
+    setTimeout(()=>{
+      document.getElementById('quiz-done').style.display = 'block';
+    }, 800);
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[1].classList.add('correct');
+    fb.className = 'quiz-feedback show bad';
+    fb.innerHTML = '<b>❌ No exactamente.</b> La respuesta correcta es que el contrato entra en estado <b>Disputed</b>. El umbral es 20°C, y 21.5°C lo excede, por lo que el pago automático no procede.';
+  }
+  updateTutUI();
+}
+
+// ─────────────────── LIVE SIM ───────────────────
+setInterval(()=>{
+  const noise = (Math.random()-0.5)*0.5;
+  const t = (TEMPS[TEMPS.length-1]+noise).toFixed(1);
+  document.getElementById('live-t').textContent = 'Live: '+t+'°C';
+}, 3500);
+
+// ─────────────────── INIT ───────────────────
+setDash('InTransit');
+buildFeed();
+buildChart();
+</script>
+</body>
+</html>
